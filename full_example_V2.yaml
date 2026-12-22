@@ -67,3 +67,10 @@ binary_sensor:
     id: v2_connection_bin
     device_class: connectivity
     entity_category: diagnostic
+
+# Optional: shows the temperature unit the iGrill displays and lets you change it.
+# The unit_of_measurement of the probes above is not changed by this, see the README.
+select:
+  - platform: igrill
+    temperature_unit:
+      name: "iGrill v2 temperature unit"
