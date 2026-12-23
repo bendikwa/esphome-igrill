@@ -190,6 +190,20 @@ You need to set your device to the same unit as you configure in YAML using the 
 
 A warning is logged if a mismatch in config is detected.
 
+### Changing the unit on the device
+Instead of using the iGrill app, the unit the iGrill itself displays can be changed from ESPHome with a `select`:
+
+```yaml
+select:
+  - platform: igrill
+    temperature_unit:
+      name: "Temperature unit"
+```
+
+Its state is the unit read back from the device (`°C` or `°F`), and choosing the other option writes it to the device, which then shows it on its own screen. This does not convert anything, and does not change the `unit_of_measurement` of the sensors, which is still set in the YAML. Use it to make the device match what the YAML says (for example after the iGrill app changed it), or to match the YAML to what you want after changing both. Note that a target (alarm) temperature stored on the iGrill is a bare number and keeps its value when the unit changes, so set the targets again afterwards.
+
+Tested on an iGrill 2 (V2) only.
+
 ## Troubleshooting
 
 If the ESPHome device can't connect to your IGrill, please make sure that you disconnect it from any other devices you have used in the past. IGrill devices can't maintain multiple connections.
@@ -219,4 +233,4 @@ What works:
  
 TODO:
 - Publish firmware version
-- Set temperature unit (write to device)
+- ~~Set temperature unit (write to device)~~ (tested on iGrill V2 only)
