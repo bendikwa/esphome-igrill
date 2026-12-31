@@ -62,7 +62,8 @@ jobs:
 
       - uses: actions/setup-python@v7.1.0
         with:
-          python-version: "3.13"
+          # Newest Python supported by all tested ESPHome versions
+          python-version: "3.14"
 
       - name: Install ESPHome
         run: pip install "esphome==${{ matrix.esphome }}"
