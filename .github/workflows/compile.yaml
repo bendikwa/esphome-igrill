@@ -57,6 +57,9 @@ jobs:
       fail-fast: false
       matrix:
         esphome: ${{ fromJSON(needs.versions.outputs.versions) }}
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 500M
     steps:
       - uses: actions/checkout@v7.0.1
 
@@ -68,8 +71,22 @@ jobs:
       - name: Install ESPHome
         run: pip install "esphome==${{ matrix.esphome }}"
 
+      # ESPHome uses ccache automatically when it is on PATH
+      - name: Install ccache
+        run: sudo apt-get update && sudo apt-get install -y ccache
+
+      - name: Cache compiled objects
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-${{ matrix.esphome }}-${{ hashFiles('components/**', 'tests/**') }}
+          restore-keys: ccache-${{ matrix.esphome }}-
+
       - name: Compile sensor-only configuration
         run: esphome compile tests/test_sensor_only.yaml
 
       - name: Compile full configuration
         run: esphome compile tests/test_full.yaml
+
+      - name: Show ccache statistics
+        run: ccache --show-stats
