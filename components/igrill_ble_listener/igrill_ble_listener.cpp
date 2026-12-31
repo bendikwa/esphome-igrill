@@ -19,7 +19,8 @@ bool IGrillBLEListener::parse_device(const esp32_ble_tracker::ESPBTDevice &devic
     }
     this->already_discovered_.push_back(address);
 
-    ESP_LOGI(TAG, "Found IGrill device Name: %s (MAC: %s)", device.get_name().c_str(), device.address_str().c_str());
+    char mac[MAC_ADDRESS_PRETTY_BUFFER_SIZE];
+    ESP_LOGI(TAG, "Found IGrill device Name: %s (MAC: %s)", device.get_name().c_str(), device.address_str_to(mac));
     return true;
   }
   return false;
