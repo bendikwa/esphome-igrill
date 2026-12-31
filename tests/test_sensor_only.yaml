@@ -1,0 +1,25 @@
+# Compile test: sensors without the number platform (USE_NUMBER undefined).
+esphome:
+  name: igrill-test-sensor
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+
+external_components:
+  - source: ../components
+
+esp32_ble_tracker:
+
+ble_client:
+  - mac_address: 70:91:8F:00:00:01
+    id: igrill_device
+
+sensor:
+  - platform: igrill
+    ble_client_id: igrill_device
+    temperature_probe1:
+      name: "Temp probe 1"
