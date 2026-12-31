@@ -62,7 +62,7 @@ jobs:
 
       - uses: actions/setup-python@v7.1.0
         with:
-          python-version: "3.13"
+          python-version: "3.15"
 
       - name: Install ESPHome
         run: pip install "esphome==${{ matrix.esphome }}"
