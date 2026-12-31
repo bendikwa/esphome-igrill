@@ -15,6 +15,10 @@ from esphome.const import (
 
 from . import igrill_ns, IGrill
 
+# igrill.h includes the number and select headers, so those components must be built even when the
+# configuration has no entity of that kind (otherwise compiling fails with "number.h: No such file").
+AUTO_LOAD = ["number", "select"]
+
 CONF_SEND_VALUE_WHEN_UNPLUGGED = "send_value_when_unplugged"
 CONF_UNPLUGGED_PROBE_VALUE = "unplugged_probe_value"
 CONF_PROPANE_LEVEL = "propane_level"

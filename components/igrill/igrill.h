@@ -12,6 +12,7 @@
 #include "esphome/components/esp32_ble_tracker/esp32_ble_tracker.h"
 #include "esphome/components/sensor/sensor.h"
 #include "esphome/components/number/number.h"
+#include "esphome/components/select/select.h"
 #include "esphome/core/component.h"
 #include "esphome/core/log.h"
 
@@ -76,6 +77,19 @@ class IGrillThresholdNumber : public number::Number, public Component {
   int probe_num_{0};
 };
 
+// A select::Select entity for the temperature unit the iGrill itself displays. Its state is the unit read back from
+// the device; choosing an option writes that unit to the device. This does not change the unit the sensors are
+// labelled with (that is fixed in the YAML, see the README), so use it to make the device match the YAML.
+class IGrillTemperatureUnitSelect : public select::Select, public Component {
+ public:
+  void set_igrill_parent(IGrill *parent) { parent_ = parent; }
+  void dump_config() override;
+
+ protected:
+  void control(const std::string &value) override;
+  IGrill *parent_{nullptr};
+};
+
 class IGrill : public PollingComponent, public ble_client::BLEClientNode {
  public:
   IGrill();
@@ -110,6 +124,16 @@ class IGrill : public PollingComponent, public ble_client::BLEClientNode {
   // probe's threshold characteristic on the iGrill.
   void write_threshold(int probe_num, float value);
 
+  // Registers the temperature unit select entity and wires it back to this IGrill instance.
+  void set_temperature_unit_select(IGrillTemperatureUnitSelect *select) {
+    unit_select_ = select;
+    select->set_igrill_parent(this);
+  }
+
+  // Called by IGrillTemperatureUnitSelect::control(). Writes the unit (0 = Fahrenheit, otherwise Celsius) to the
+  // iGrill's temperature unit characteristic; the unit is then read back and published to the select.
+  void write_temperature_unit(bool fahrenheit);
+
  protected:
   void detect_and_init_igrill_model_();
   bool has_service_(const char *service);
@@ -140,6 +164,7 @@ class IGrill : public PollingComponent, public ble_client::BLEClientNode {
   bool send_value_when_unplugged_;
   float unplugged_probe_value_;
   const char *unit_of_measurement_{nullptr};
+  IGrillTemperatureUnitSelect *unit_select_{nullptr};
 
   std::vector<sensor::Sensor *> sensors_ = {nullptr, nullptr, nullptr, nullptr};
   sensor::Sensor *battery_level_sensor_{nullptr};

@@ -88,6 +88,10 @@ void IGrill::gattc_event_handler(esp_gattc_cb_event_t event, esp_gatt_if_t gattc
         // uninitialized write-event memory as a read-event's value pointer,
         // which crashes (LoadProhibited) as soon as it's dereferenced.
         ESP_LOGD(TAG, "Write completed successfully for handle 0x%x", param->write.handle);
+        if (param->write.handle == this->temperature_unit_handle_) {
+          // The unit was changed on the device: read it back so the select entity and the log show what it took.
+          request_temp_unit_read_();
+        }
         break;
       }
     }
@@ -258,6 +262,9 @@ void IGrill::read_temperature_unit_(uint8_t *raw_value, uint16_t value_len) {
   // If your iGrill is set to °F, add `unit_of_measurement: "°F"` to each probe in YAML.
   ESP_LOGI(TAG, "Device reports temperature unit: %s (this unit can be changed in iGrill app)",
            this->unit_of_measurement_);
+  if (this->unit_select_ != nullptr) {
+    this->unit_select_->publish_state(std::string(this->unit_of_measurement_));
+  }
   for (int i = 0; i < this->num_probes; i++) {
     if (this->sensors_[i]) {
       if (this->unit_of_measurement_ == this->sensors_[i]->get_unit_of_measurement_ref()) {
@@ -371,6 +378,33 @@ void IGrillThresholdNumber::control(float value) {
 }
 
 void IGrillThresholdNumber::dump_config() { LOG_NUMBER("  ", "IGrill Threshold", this); }
+
+void IGrill::write_temperature_unit(bool fahrenheit) {
+  if (this->node_state != esp32_ble_tracker::ClientState::ESTABLISHED) {
+    ESP_LOGW(TAG, "Not connected to iGrill, can't write the temperature unit");
+    return;
+  }
+  uint8_t raw = fahrenheit ? 0 : 1;
+  ESP_LOGD(TAG, "Writing temperature unit %s to handle 0x%x", fahrenheit ? FAHRENHEIT_UNIT_STRING : CELCIUS_UNIT_STRING,
+           this->temperature_unit_handle_);
+  auto status = esp_ble_gattc_write_char(this->parent()->get_gattc_if(), this->parent()->get_conn_id(),
+                                         this->temperature_unit_handle_, sizeof(raw), &raw, ESP_GATT_WRITE_TYPE_RSP,
+                                         ESP_GATT_AUTH_REQ_NONE);
+  if (status) {
+    ESP_LOGW(TAG, "Error writing the temperature unit, status=%d", status);
+  }
+}
+
+void IGrillTemperatureUnitSelect::control(const std::string &value) {
+  // The state is not published here: it follows what the device reports after the write.
+  if (this->parent_ == nullptr) {
+    ESP_LOGW("igrill.select", "IGrillTemperatureUnitSelect has no parent IGrill set");
+    return;
+  }
+  this->parent_->write_temperature_unit(value == FAHRENHEIT_UNIT_STRING);
+}
+
+void IGrillTemperatureUnitSelect::dump_config() { LOG_SELECT("  ", "IGrill Temperature Unit", this); }
 
 void IGrill::update() {
   switch (this->node_state) {
