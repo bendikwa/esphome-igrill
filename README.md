@@ -4,7 +4,7 @@ ESPHome Custom Component for the iGrill Bluetooth Thermometers
 This component will let you use a supported ESP32 to read sensor values from IGrill bluetooth thermometers and Pulse BBQ's.
 
 > [!IMPORTANT]
-> To be compatible with [ESPHome 2026.3.0](https://esphome.io/changelog/2026.3.0) or above, you need to `v1.4` or later of this component
+> The `main` branch is tested by compiling it against the latest three monthly versions of ESPHome. Only use `main` to try out the latest functionality. For a stable environment, use a [released version](https://github.com/bendikwa/esphome-igrill/releases) of this component.
 
 ## Installation
 
