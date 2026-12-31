@@ -8,6 +8,7 @@ on:
       - "components/**"
       - "tests/**"
       - ".github/workflows/compile.yaml"
+      - ".github/workflows/actions.lock"
   pull_request:
     paths: *paths
   schedule:
@@ -57,9 +58,9 @@ jobs:
       matrix:
         esphome: ${{ fromJSON(needs.versions.outputs.versions) }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.13"
 
