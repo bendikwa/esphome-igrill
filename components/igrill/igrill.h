@@ -1,4 +1,6 @@
 #pragma once
+#include "esphome/core/defines.h"
+
 #ifdef USE_ESP32
 
 #include <esp_gattc_api.h>
@@ -11,7 +13,9 @@
 #include "esphome/components/ble_client/ble_client.h"
 #include "esphome/components/esp32_ble_tracker/esp32_ble_tracker.h"
 #include "esphome/components/sensor/sensor.h"
+#ifdef USE_NUMBER
 #include "esphome/components/number/number.h"
+#endif
 #include "esphome/core/component.h"
 #include "esphome/core/log.h"
 
@@ -37,6 +41,7 @@ static const char *const PROBE1_TEMPERATURE = "06ef0002-2e06-4b79-9e33-fce2c4280
 static const char *const PROBE2_TEMPERATURE = "06ef0004-2e06-4b79-9e33-fce2c42805ec";
 static const char *const PROBE3_TEMPERATURE = "06ef0006-2e06-4b79-9e33-fce2c42805ec";
 static const char *const PROBE4_TEMPERATURE = "06ef0008-2e06-4b79-9e33-fce2c42805ec";
+#ifdef USE_NUMBER
 // "Threshold" characteristics hold the alarm/target temperature for each probe.
 // They sit right after the corresponding temperature characteristic and are
 // both readable and writable. Writing to one of these is what makes the
@@ -45,6 +50,7 @@ static const char *const PROBE1_THRESHOLD = "06ef0003-2e06-4b79-9e33-fce2c42805e
 static const char *const PROBE2_THRESHOLD = "06ef0005-2e06-4b79-9e33-fce2c42805ec";
 static const char *const PROBE3_THRESHOLD = "06ef0007-2e06-4b79-9e33-fce2c42805ec";
 static const char *const PROBE4_THRESHOLD = "06ef0009-2e06-4b79-9e33-fce2c42805ec";
+#endif
 static const char *const PULSE_ELEMENT_UUID = "6c91000a-58dc-41c7-943f-518b278ceaaa";
 
 static const char *const PROPANE_LEVEL_SERVICE_UUID = "F5D40000-3548-4C22-9947-F3673FCE3CD9";
@@ -60,6 +66,7 @@ static const char *const CELCIUS_UNIT_STRING = "°C";
 
 class IGrill;
 
+#ifdef USE_NUMBER
 // A number::Number entity representing one probe's alarm/target temperature.
 // Reading shows the value currently stored on the iGrill; writing (e.g. from
 // Home Assistant) pushes a new value to the device over BLE, which is what
@@ -75,6 +82,7 @@ class IGrillThresholdNumber : public number::Number, public Component {
   IGrill *parent_{nullptr};
   int probe_num_{0};
 };
+#endif
 
 class IGrill : public PollingComponent, public ble_client::BLEClientNode {
  public:
@@ -97,6 +105,7 @@ class IGrill : public PollingComponent, public ble_client::BLEClientNode {
   }
   void set_unplugged_probe_value(float unplugged_probe_value) { unplugged_probe_value_ = unplugged_probe_value; }
 
+#ifdef USE_NUMBER
   // Registers a threshold/alarm number entity for a given probe (1-4) and
   // wires it back to this IGrill instance so writes can reach the device.
   void set_temperature_threshold(IGrillThresholdNumber *number, int probe_num) {
@@ -109,6 +118,7 @@ class IGrill : public PollingComponent, public ble_client::BLEClientNode {
   // target temperature. Writes the raw 2-byte little-endian value to the
   // probe's threshold characteristic on the iGrill.
   void write_threshold(int probe_num, float value);
+#endif
 
  protected:
   void detect_and_init_igrill_model_();
@@ -125,11 +135,13 @@ class IGrill : public PollingComponent, public ble_client::BLEClientNode {
   void read_temperature3_(uint8_t *value, uint16_t value_len) { read_temperature_(value, value_len, 2); }
   void read_temperature4_(uint8_t *value, uint16_t value_len) { read_temperature_(value, value_len, 3); }
   void read_temperature_(uint8_t *value, uint16_t value_len, int probe);
+#ifdef USE_NUMBER
   void read_threshold1_(uint8_t *value, uint16_t value_len) { read_threshold_(value, value_len, 0); }
   void read_threshold2_(uint8_t *value, uint16_t value_len) { read_threshold_(value, value_len, 1); }
   void read_threshold3_(uint8_t *value, uint16_t value_len) { read_threshold_(value, value_len, 2); }
   void read_threshold4_(uint8_t *value, uint16_t value_len) { read_threshold_(value, value_len, 3); }
   void read_threshold_(uint8_t *value, uint16_t value_len, int probe);
+#endif
   void request_read_values_();
   void request_temp_unit_read_();
   void request_device_challenge_read_();
@@ -149,8 +161,10 @@ class IGrill : public PollingComponent, public ble_client::BLEClientNode {
   sensor::Sensor *pulse_heating_setpoint1_{nullptr};
   sensor::Sensor *pulse_heating_setpoint2_{nullptr};
 
+#ifdef USE_NUMBER
   std::vector<IGrillThresholdNumber *> threshold_numbers_ = {nullptr, nullptr, nullptr, nullptr};
   std::vector<uint16_t> threshold_handles_ = {0, 0, 0, 0};
+#endif
 
   uint16_t app_challenge_handle_;
   uint16_t battery_level_handle_;

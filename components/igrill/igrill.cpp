@@ -170,9 +170,11 @@ void IGrill::add_temperature_probe_handles_(const char *service) {
   std::vector<void (esphome::igrill::IGrill::*)(uint8_t *, uint16_t)> read_functions = {
       &IGrill::read_temperature1_, &IGrill::read_temperature2_, &IGrill::read_temperature3_,
       &IGrill::read_temperature4_};
+#ifdef USE_NUMBER
   std::vector<const char *> thresholds = {PROBE1_THRESHOLD, PROBE2_THRESHOLD, PROBE3_THRESHOLD, PROBE4_THRESHOLD};
   std::vector<void (esphome::igrill::IGrill::*)(uint8_t *, uint16_t)> threshold_read_functions = {
       &IGrill::read_threshold1_, &IGrill::read_threshold2_, &IGrill::read_threshold3_, &IGrill::read_threshold4_};
+#endif
   for (int i = 0; i < this->num_probes; i++) {
     if (this->sensors_[i])  // only add handles for configured sensors
     {
@@ -184,6 +186,7 @@ void IGrill::add_temperature_probe_handles_(const char *service) {
       ESP_LOGD(TAG, "No sensor configured for probe number %d. Skipping", i + 1);
     }
 
+#ifdef USE_NUMBER
     if (this->threshold_numbers_[i])  // only add handles for configured threshold numbers
     {
       uint16_t threshold_handle = get_handle_(service, thresholds[i]);
@@ -191,6 +194,7 @@ void IGrill::add_temperature_probe_handles_(const char *service) {
       this->value_readers_[threshold_handle] = threshold_read_functions[i];
       ESP_LOGV(TAG, "Threshold for probe number %d added with handle 0x%x", i, threshold_handle);
     }
+#endif
   }
   if (service == PULSE_1000_TEMPERATURE_SERVICE_UUID || service == PULSE_2000_TEMPERATURE_SERVICE_UUID) {
     // Add heating element probes for the Pulse grill if any are configured
@@ -291,6 +295,7 @@ void IGrill::read_temperature_(uint8_t *raw_value, uint16_t value_len, int probe
   }
 }
 
+#ifdef USE_NUMBER
 void IGrill::read_threshold_(uint8_t *raw_value, uint16_t value_len, int probe) {
   std::string hex_bytes;
   char byte_str[4];
@@ -371,6 +376,7 @@ void IGrillThresholdNumber::control(float value) {
 }
 
 void IGrillThresholdNumber::dump_config() { LOG_NUMBER("  ", "IGrill Threshold", this); }
+#endif
 
 void IGrill::update() {
   switch (this->node_state) {
@@ -456,6 +462,7 @@ void IGrill::request_read_values_() {
     }
   }
 
+#ifdef USE_NUMBER
   // Read threshold (target/alarm) values for any configured probes
   for (int i = 0; i < this->num_probes; i++) {
     if (this->threshold_numbers_[i] != nullptr && this->threshold_handles_[i] != 0) {
@@ -468,6 +475,7 @@ void IGrill::request_read_values_() {
       }
     }
   }
+#endif
 
   // Read propane level
   if (this->propane_level_sensor_ != nullptr) {
@@ -527,11 +535,13 @@ void IGrill::dump_config() {
   if (this->pulse_heating_setpoint2_ != nullptr) {
     LOG_SENSOR("  ", "Pulse heating setpoint 2", this->pulse_heating_setpoint2_);
   }
+#ifdef USE_NUMBER
   for (auto &threshold_number : this->threshold_numbers_) {
     if (threshold_number) {
       LOG_NUMBER("  ", "Threshold", threshold_number);
     }
   }
+#endif
 }
 
 IGrill::IGrill() : PollingComponent(10000) {}

@@ -109,7 +109,7 @@ number:
       name: "IGrill target probe 4"
 ```
 > [!NOTE]
-> The `number:` platform requires the `IGrill` component to have an explicit
+> The `number:` platform is optional. When configured, it requires the `IGrill` component to have an explicit
 > `id:` set under `sensor:` (see `igrill_component` in the example above), since
 > `number:` references it via `igrill_id:` rather than declaring its own
 > connection.
