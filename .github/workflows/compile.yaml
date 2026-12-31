@@ -1,0 +1,73 @@
+name: Compile component
+
+on:
+  push:
+    branches:
+      - main
+    paths: &paths
+      - "components/**"
+      - "tests/**"
+      - ".github/workflows/compile.yaml"
+  pull_request:
+    paths: *paths
+  schedule:
+    # Sundays, to catch new ESPHome releases
+    - cron: "0 4 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  versions:
+    name: Find ESPHome versions
+    runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.pypi.outputs.versions }}
+    steps:
+      - name: Get the latest patch of the three latest monthly releases
+        id: pypi
+        shell: python
+        run: |
+          import json, os, re, urllib.request
+
+          with urllib.request.urlopen("https://pypi.org/pypi/esphome/json") as response:
+              releases = json.load(response)["releases"]
+
+          latest = {}
+          for version, files in releases.items():
+              match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", version)
+              # Skip pre-releases and yanked releases
+              if not match or all(f["yanked"] for f in files):
+                  continue
+              year, month, patch = map(int, match.groups())
+              latest[year, month] = max(patch, latest.get((year, month), 0))
+
+          versions = [f"{y}.{m}.{latest[y, m]}" for y, m in sorted(latest)[-3:]]
+          print(versions)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"versions={json.dumps(versions)}\n")
+
+  compile:
+    name: ESPHome ${{ matrix.esphome }}
+    needs: versions
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        esphome: ${{ fromJSON(needs.versions.outputs.versions) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install ESPHome
+        run: pip install "esphome==${{ matrix.esphome }}"
+
+      - name: Compile sensor-only configuration
+        run: esphome compile tests/test_sensor_only.yaml
+
+      - name: Compile full configuration
+        run: esphome compile tests/test_full.yaml

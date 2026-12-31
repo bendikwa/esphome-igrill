@@ -1,0 +1,61 @@
+# Compile test: every component and config option in this repository.
+esphome:
+  name: igrill-test-full
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+
+external_components:
+  - source: ../components
+
+esp32_ble_tracker:
+
+igrill_ble_listener:
+
+ble_client:
+  - mac_address: 70:91:8F:00:00:01
+    id: igrill_device
+
+sensor:
+  - platform: igrill
+    id: igrill_component
+    ble_client_id: igrill_device
+    update_interval: 30s
+    send_value_when_unplugged: true
+    unplugged_probe_value: 0
+    battery_level:
+      name: "Battery"
+    propane_level:
+      name: "Propane level"
+    temperature_probe1:
+      name: "Temp probe 1"
+    temperature_probe2:
+      name: "Temp probe 2"
+    temperature_probe3:
+      name: "Temp probe 3"
+    temperature_probe4:
+      name: "Temp probe 4"
+    pulse_heating_actual1:
+      name: "Heating actual 1"
+    pulse_heating_actual2:
+      name: "Heating actual 2"
+    pulse_heating_setpoint1:
+      name: "Heating setpoint 1"
+    pulse_heating_setpoint2:
+      name: "Heating setpoint 2"
+
+number:
+  - platform: igrill
+    igrill_id: igrill_component
+    temperature_threshold_probe1:
+      name: "Target probe 1"
+    temperature_threshold_probe2:
+      name: "Target probe 2"
+    temperature_threshold_probe3:
+      name: "Target probe 3"
+    temperature_threshold_probe4:
+      name: "Target probe 4"
