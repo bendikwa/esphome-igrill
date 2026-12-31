@@ -203,6 +203,31 @@ logger:
   level: VERBOSE
 ```
 
+## Local development with VS Code
+
+To get code navigation and C++ IntelliSense to work, install the Microsoft C/C++ extension and ESPHome in your Python environment.
+Activate your virtual environment, then from the repository root, build the local development configuration and
+generate a compilation database for the original component files:
+
+**Windows (PowerShell):**
+
+```powershell
+esphome compile .vscode\intellisense-windows.yaml
+python .vscode\generate_compile_commands.py
+```
+
+**Linux:**
+
+```bash
+esphome compile .vscode/intellisense-linux.yaml
+python .vscode/generate_compile_commands.py
+```
+
+The first build downloads the ESP32 toolchain. Repeat both commands after
+changing the ESPHome version, build configuration, or toolchain. The
+configuration is for code analysis and uses a placeholder Bluetooth address;
+it is not intended to be flashed to a device.
+
 ## Disclaimer
 This is a work in progress, and some things do not work yet.
 

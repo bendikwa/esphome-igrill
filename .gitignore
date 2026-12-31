@@ -34,8 +34,17 @@
 # Libraries
 lib
 
-# VScode
-.VScode
+# VS Code
+/.vscode/*
+!/.vscode/c_cpp_properties.json
+!/.vscode/generate_compile_commands.py
+!/.vscode/intellisense-windows.yaml
+!/.vscode/intellisense-linux.yaml
+
+
+# ESPHome generated build files
+/.esphome/
+__pycache__/
 
 # PlatformIO
 .pio

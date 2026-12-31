@@ -1,0 +1,36 @@
+esphome:
+  name: igrill-intellisense
+  build_path: '../../.esphome/build/igrill-intellisense'
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+
+external_components:
+  - source: '../components'
+
+esp32_ble_tracker:
+
+igrill_ble_listener:
+
+ble_client:
+  - mac_address: '00:11:22:33:44:55'
+    id: igrill_device
+
+sensor:
+  - platform: igrill
+    ble_client_id: igrill_device
+    id: igrill_component
+    battery_level:
+      name: Battery
+    temperature_probe1:
+      name: Temperature
+
+number:
+  - platform: igrill
+    igrill_id: igrill_component
+    temperature_threshold_probe1:
+      name: Threshold

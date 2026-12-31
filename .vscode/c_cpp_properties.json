@@ -1,0 +1,11 @@
+{
+  "configurations": [
+    {
+      "name": "ESPHome",
+      "compileCommands": [
+        "${workspaceFolder}/.esphome/compile_commands.json"
+      ]
+    }
+  ],
+  "version": 4
+}
